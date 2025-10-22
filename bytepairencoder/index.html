@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BytePairEncoder</title>
+    <meta name="description" content="Interactive Byte Pair Encoding (BPE) tokenizer demo." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+            colors: {
+              brand: {
+                50: '#fdf4ff', 100: '#fae8ff', 200: '#f5d0fe', 300: '#f0abfc',
+                400: '#e879f9', 500: '#d946ef', 600: '#c026d3', 700: '#a21caf',
+                800: '#86198f', 900: '#701a75'
+              }
+            },
+            boxShadow: {
+              glow: '0 0 30px rgba(217,70,239,0.35)',
+              insetglass: 'inset 0 1px 0 rgba(255,255,255,0.15)'
+            },
+            backdropBlur: {
+              xs: '2px'
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    <header class="animated-gradient">
+      <div class="mx-auto max-w-7xl px-6 py-10">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-brand-500 via-pink-500 to-purple-600 shadow-glow"></div>
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">BytePairEncoder</h1>
+              <p class="text-sm text-slate-300">Interactive BPE tokenizer demo.</p>
+            </div>
+          </div>
+          <div class="hidden sm:flex items-center gap-2 text-xs text-slate-300">
+            <span class="px-2 py-1 rounded-lg border border-white/10 bg-white/5">Client‑side</span>
+            <span class="px-2 py-1 rounded-lg border border-white/10 bg-white/5">No data leaves your browser</span>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl px-6 pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="glass rounded-2xl p-5 lg:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold text-slate-100">Input</h2>
+            <div class="flex items-center gap-2">
+              <button id="btnClear" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">Clear</button>
+              <button id="btnSample" class="text-xs px-3 py-1.5 rounded-lg bg-brand-500/20 hover:bg-brand-500/30 text-brand-200 border border-brand-400/30">Sample</button>
+            </div>
+          </div>
+          <textarea id="inputText" class="w-full h-56 resize-y rounded-xl bg-slate-900/70 border border-white/10 p-4 outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40" placeholder="Type or paste your text here..."></textarea>
+
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="col-span-2 glass rounded-xl p-4">
+              <label class="block text-xs text-slate-300 mb-2">Max merges</label>
+              <div class="flex items-center gap-3">
+                <input id="mergeRange" type="range" min="0" max="60" value="30" class="w-full" />
+                <span id="mergeValue" class="text-sm tabular-nums">30</span>
+              </div>
+            </div>
+            <div class="glass rounded-xl p-4">
+              <label class="block text-xs text-slate-300 mb-2">Options</label>
+              <label class="flex items-center gap-2 text-sm">
+                <input id="chkLower" type="checkbox" class="accent-brand-500" />
+                <span>Lowercase</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm mt-2">
+                <input id="chkShowEnds" type="checkbox" class="accent-brand-500" checked />
+                <span>Show word end marker</span>
+              </label>
+            </div>
+          </div>
+        </section>
+        <section class="glass rounded-2xl p-5 lg:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold text-slate-100">Tokens</h2>
+            <div class="flex items-center gap-2">
+              <button id="btnCopyTokens" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">Copy tokens</button>
+              <button id="btnCopyCount" class="text-xs px-3 py-1.5 rounded-lg bg-brand-500/20 hover:bg-brand-500/30 text-brand-200 border border-brand-400/30">Copy count</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="glass rounded-xl p-4 text-center">
+              <div class="text-xs text-slate-300">Token count</div>
+              <div id="statCount" class="text-2xl font-bold mt-1">0</div>
+            </div>
+            <div class="glass rounded-xl p-4 text-center">
+              <div class="text-xs text-slate-300">Vocab size</div>
+              <div id="statVocab" class="text-2xl font-bold mt-1">0</div>
+            </div>
+            <div class="glass rounded-xl p-4 text-center">
+              <div class="text-xs text-slate-300">Unique tokens</div>
+              <div id="statUnique" class="text-2xl font-bold mt-1">0</div>
+            </div>
+          </div>
+
+          <div id="tokensWrap" class="flex flex-wrap gap-2 max-h-72 overflow-auto pr-1 scrollbar-thin"></div>
+
+          <div class="mt-4">
+            <h3 class="text-sm font-medium text-slate-200 mb-2">Vocabulary</h3>
+            <div id="vocabWrap" class="flex flex-wrap gap-1.5 max-h-52 overflow-auto pr-1 scrollbar-thin"></div>
+          </div>
+        </section>
+      </div>
+      <section class="mt-6 glass rounded-2xl p-5 lg:p-6">
+        <h2 class="font-semibold text-slate-100 mb-2">About</h2>
+        <p class="text-sm text-slate-300 leading-6">
+          This is a client‑side demonstration of Byte Pair Encoding (BPE).
+          It learns merges on the fly from your input based on the "Max merges" setting,
+          then applies those merges to tokenize the text. This is intended as a learning tool
+          and not a drop‑in replacement for production tokenizers.
+        </p>
+      </section>
+    </main>
+    <footer class="mx-auto max-w-7xl px-6 pb-10 text-xs text-slate-400">
+      Crafted with care — BPE demo for learning.
+    </footer>
+    <script src="./script.js"></script>
+  </body>
+</html>
